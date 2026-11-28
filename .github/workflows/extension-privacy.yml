@@ -1,0 +1,47 @@
+name: Extension privacy policy in sync
+
+# https://page2ai.net/privacy/chrome-extension/ is the Chrome Web Store's «Privacy policy» link (BL-67, 2026-11-28).
+# It must say word for word what PRIVACY.md in igorsaevets/page2ai-extension says; this workflow goes red when not:
+#   check  the committed page is what scripts/sync-extension-privacy.mjs makes of PRIVACY.md on the extension's main
+#   live   the deployed page carries the committed page's source hash, its H1 and every in-page anchor the policy uses
+# A red run is fixed with: node scripts/sync-extension-privacy.mjs, commit, push (deploy.yml publishes it).
+# The extension's publish workflow checks the same hash against its own PRIVACY.md before it uploads to the store.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/content/docs/privacy/chrome-extension.md'
+      - 'scripts/sync-extension-privacy.mjs'
+      - '.github/workflows/extension-privacy.yml'
+  pull_request:
+    paths:
+      - 'src/content/docs/privacy/chrome-extension.md'
+      - 'scripts/sync-extension-privacy.mjs'
+      - '.github/workflows/extension-privacy.yml'
+  schedule:
+    # Daily: PRIVACY.md changes in the other repository, which sends this one no event.
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: PRIVACY.md and the page say the same
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: The committed page is PRIVACY.md of the extension's main
+        run: node scripts/sync-extension-privacy.mjs --check
+      - name: The deployed page is the committed one
+        # Not on push or pull_request: the deploy of the same push may still be running.
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: node scripts/sync-extension-privacy.mjs --live
