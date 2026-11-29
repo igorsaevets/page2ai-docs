@@ -17,7 +17,7 @@ head:
         "description": "Single-page benchmark of 17 web-to-Markdown and browser-fetcher tools for LLMs and AI agents, scored on text, noise, structure and latency against the site's own Markdown, grouped by Device vs Cloud hosting.",
         "keywords": "web to markdown, html to markdown, markdown converter benchmark, web scraping benchmark, LLM-ready markdown, AI agents, MCP fetch tool, remote MCP server, local MCP server, context window, token efficiency, Firecrawl alternative, Jina Reader alternative, Playwright MCP, Claude in Chrome, CloakBrowser, scrapling 0.5, latency benchmark",
         "datePublished": "2026-11-13",
-        "dateModified": "2026-11-15",
+        "dateModified": "2026-11-29",
         "author": { "@type": "Person", "name": "Igor Saevets", "url": "https://page2ai.net/about/" },
         "about": [
           { "@type": "Thing", "name": "HTML to Markdown conversion" },
@@ -187,10 +187,10 @@ A browser-automation tool is what an agent reaches for when a Markdown converter
 ## Page2AI's own gaps on this page
 
 - Code blocks come without a language tag: a bare code fence instead of one tagged `json`. The site marks the language in an attribute that Page2AI does not read yet.
-- Each heading keeps the site's invisible anchor link, for example `## [​](…#next-steps) Next steps`. Tavily's output has the same.
+- Each heading keeps the site's invisible anchor link, for example `## [​](…#next-steps) Next steps`. Tavily's output has the same. Fixed in `@page2ai/core` 0.4.29 (2026-11-28): a heading's own anchor link is dropped; the hosted server and the online converter run it since 2026-11-29, and a fresh install of the local server gets it.
 - The 1.9% of extra text is the page's "On this page" list, "Was this page helpful?" and the links to the previous and next pages.
 
-Both defects are logged as open issues.
+Both defects were logged as issues; the code block language is still open.
 
 ## Frequently asked questions
 
