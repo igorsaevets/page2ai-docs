@@ -61,12 +61,13 @@ Page2AI is a small product suite for turning live web pages into LLM-ready Markd
 | Paste the page you are reading into ChatGPT, Claude or Gemini | **Browser extension** (Chrome, Firefox) | [Install](/install/#chrome-extension-manifest-v3), press `Alt+Shift+M` or click the toolbar icon, then Enter or **Extract Markdown**: the Markdown is on your clipboard |
 | Let an agent (Claude Code, Cursor, Codex, any MCP client) read public web pages as Markdown | **MCP server**, on your machine | `npx -y page2ai-mcp` in the client's MCP config ([setup](/mcp/)) |
 | Have ChatGPT read a public page as Markdown | **ChatGPT plugin** | Plugins → Page2AI → Install plugin ([steps](/install/#chatgpt-plugin)) |
+| Have Gemini read a public page as Markdown | **Gemini custom app** | Settings → Connected Apps → add `https://page2ai.igorsaevets.com/api/mcp` as a custom app; US, personal Google Accounts ([steps](/install/#gemini-custom-app)) |
 | Convert a page that you or your agent already loaded: your own app, a page behind a sign-in, an intranet or tailnet host | **MCP tool with `html`**, or the library | Pass the page's HTML as `html` together with its `url`, or call `htmlToMarkdown` in Node |
 | Let an agent read a page behind a sign-in, or one only JavaScript renders, through your own browser | **Agent Bridge**: MCP server + browser extension 1.6.0 | Turn on Agent Bridge in the popup and paste its key into the server ([setup](/mcp/#agent-bridge-extension-160)) |
 | Let an agent that drives a browser (Chrome DevTools MCP, Playwright MCP) get the extension's Markdown of the page that browser shows | **Agent script** from the GitHub release | `page2ai-agent.fn.js` or `page2ai-agent.js` ([steps](/install/#agent-script-browser-automation)) |
 | Convert HTML in your own code, or save the Markdown to a file | **Library** `@page2ai/core` | `npm i @page2ai/core` ([example](/install/#npm-library-node-or-browser-code)) |
 
-**What the server-side paths cannot do.** The MCP server, the ChatGPT plugin and the library's `fetchAndConvert` fetch without cookies and run no page scripts: a page behind a sign-in comes back as its login page, and a page that builds its content with JavaScript in the browser comes back nearly empty. The extension reads the page as your browser shows it. The MCP server also refuses private, loopback and tailnet addresses; for those, fetch the HTML yourself and pass it in.
+**What the server-side paths cannot do.** The MCP server, the ChatGPT plugin, the Gemini custom app and the library's `fetchAndConvert` fetch without cookies and run no page scripts: a page behind a sign-in comes back as its login page, and a page that builds its content with JavaScript in the browser comes back nearly empty. The extension reads the page as your browser shows it. The MCP server also refuses private, loopback and tailnet addresses; for those, fetch the HTML yourself and pass it in.
 
 **Why not the agent's own web reader?** For most fetches, Claude Code's built-in WebFetch runs a separate model call on the page and gives the agent that call's answer, not the page; its documentation calls this ["lossy by design"](https://code.claude.com/docs/en/tools-reference). `page_to_markdown` returns the page itself: headings, tables, code blocks with their language, and each tab of a tabbed code sample as its own section.
 
@@ -78,11 +79,11 @@ Page2AI is a small product suite for turning live web pages into LLM-ready Markd
 - Preserves headings, code blocks with language hints, links, tables, and blockquotes
 - Emits YAML frontmatter with page metadata (`title`, `source`, `captured_at`, OpenGraph, Twitter, JSON-LD, `article:published_time`, etc.)
 - Deduplicates content across tab widgets on documentation sites (Mintlify, Docusaurus, Starlight, Nextra, Fumadocs)
-- Runs in the user's browser or on the user's machine; the one exception is the hosted endpoint behind the ChatGPT plugin, below
+- Runs in the user's browser or on the user's machine; the one exception is the hosted endpoint behind the ChatGPT plugin and the Gemini custom app, below
 
 ## Zero data collection
 
-Page2AI does not send page contents anywhere. The extension has `activeTab`, `scripting`, `clipboardWrite`, and `storage` permissions and no `host_permissions`. The MCP server and library make no network calls beyond the URL you ask them to fetch, and they enforce SSRF guards against private IP ranges and non-HTTP schemes. The hosted endpoint behind the ChatGPT plugin fetches the URL from its own server: see its [privacy trade-off](/mcp/#hosted-endpoint-no-install).
+Page2AI does not send page contents anywhere. The extension has `activeTab`, `scripting`, `clipboardWrite`, and `storage` permissions and no `host_permissions`. The MCP server and library make no network calls beyond the URL you ask them to fetch, and they enforce SSRF guards against private IP ranges and non-HTTP schemes. The hosted endpoint behind the ChatGPT plugin and the Gemini custom app fetches the URL from its own server: see its [privacy trade-off](/mcp/#hosted-endpoint-no-install).
 
 See [Privacy](/privacy/) for details.
 

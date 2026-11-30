@@ -23,6 +23,7 @@ Pick the surface that matches the job:
 - **Pasting the page you are reading into a chat** → the [browser extension](#chrome-extension-manifest-v3) (Chrome, [Firefox](#firefox-extension-manifest-v3)).
 - **An agent reading public pages** (Claude Code, Cursor, Codex, any MCP client) → the [MCP server](#mcp-server-agents).
 - **ChatGPT reading a public page** → the [ChatGPT plugin](#chatgpt-plugin).
+- **Gemini reading a public page** → the [Gemini custom app](#gemini-custom-app).
 - **HTML that you or your agent already loaded** (your own app, a page behind a sign-in, an intranet or tailnet host) → the MCP tool's [`html` argument](/mcp/#tool-page_to_markdown), or the [library](#npm-library-node-or-browser-code).
 - **An agent that drives a browser** (Chrome DevTools MCP, Playwright MCP) and wants the extension's Markdown of the page in it → the [agent script](#agent-script-browser-automation).
 
@@ -118,6 +119,20 @@ Page2AI is in ChatGPT's plugin directory: [Page2AI · Public web page to Markdow
 Whether you can install a plugin depends on your plan and, in a workspace, on what its administrators allow ([OpenAI Help: Plugins in ChatGPT](https://help.openai.com/en/articles/20001256)).
 
 The plugin reads **public pages only**. It calls the [hosted endpoint](/mcp/#hosted-endpoint-no-install), which fetches the URL from its own server, without your cookies, and runs no page scripts: a page behind a sign-in comes back as its login page, and a page that JavaScript builds in the browser comes back nearly empty. For those, copy the page with the [extension](#chrome-extension-manifest-v3) and paste it into the chat. The plugin takes a URL only and waits at most 20 seconds for a page.
+
+## Gemini (custom app)
+
+In the Gemini web app you can add Page2AI yourself as a custom app. Page2AI itself needs no account or key.
+
+1. On a computer, open [gemini.google.com](https://gemini.google.com/) and go to **Settings** → **Connected Apps** (if it is not there: **Personal Intelligence** → **Connected Apps**).
+2. Under **Custom apps**, add a custom app with the MCP server URL `https://page2ai.igorsaevets.com/api/mcp`, select **Next** and follow the steps on screen.
+3. In a chat, type `@`, choose Page2AI and give it a page address, for example: `@Page2AI read https://page2ai.net/install/ and list its sections`. Without the `@` mention Gemini may answer without calling Page2AI.
+
+Google offers custom apps only to people 18 or over in the US, signed in with a personal Google Account (not a work or school one), with Gemini **History** on, and in English ([Gemini Apps Help: custom apps](https://support.google.com/gemini/answer/17209137)). An app added on the web also works in the Gemini mobile app. Google asks you to read an app's privacy policy and terms before you connect it: for Page2AI these are the hosted endpoint's [privacy policy](https://page2ai.igorsaevets.com/privacy.html) and [terms](https://page2ai.igorsaevets.com/terms.html).
+
+The custom app calls the [hosted endpoint](/mcp/#hosted-endpoint-no-install), so like the ChatGPT plugin it reads **public pages only**: a page behind a sign-in comes back as its login page, and a page that JavaScript builds in the browser comes back nearly empty. For those, copy the page with the [extension](#chrome-extension-manifest-v3) and paste it into the chat.
+
+For some sites Gemini does not call Page2AI at all: it answers that the site is inaccessible or that it has no tool to read it, sometimes only after a few minutes, and when one request names several addresses the whole answer can wait for that one. Nothing reaches Page2AI in that case. Ask again without that address, or copy that page with the extension and paste it into the chat.
 
 ## Agent script (browser automation)
 
