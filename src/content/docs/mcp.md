@@ -68,6 +68,7 @@ Restart the client. The `page2ai` server should show one tool: `page_to_markdown
 | VS Code (GitHub Copilot) | `code --add-mcp '{"name":"page2ai","command":"npx","args":["-y","page2ai-mcp"]}'` |
 | Codex CLI | `codex mcp add page2ai -- npx -y page2ai-mcp` |
 | Gemini CLI | `gemini mcp add page2ai npx -y page2ai-mcp` |
+| Gemini (web and mobile app) | Hosted endpoint as a custom app: Settings → Connected Apps → Custom apps → `https://page2ai.igorsaevets.com/api/mcp` (US, personal accounts; [steps](/install/#gemini-custom-app)) |
 | Antigravity (`agy`) | `agy mcp add page2ai npx -y page2ai-mcp` |
 | Windsurf | Add JSON block to `~/.codeium/windsurf/mcp_config.json` |
 | Zed | Add to `context_servers` in `settings.json` |
