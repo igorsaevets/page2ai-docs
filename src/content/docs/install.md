@@ -126,13 +126,13 @@ In the Gemini web app you can add Page2AI yourself as a custom app. Page2AI itse
 
 1. On a computer, open [gemini.google.com](https://gemini.google.com/) and go to **Settings** → **Connected Apps** (if it is not there: **Personal Intelligence** → **Connected Apps**).
 2. Under **Custom apps**, add a custom app with the MCP server URL `https://page2ai.igorsaevets.com/api/mcp`, select **Next** and follow the steps on screen.
-3. In a chat, type `@`, choose Page2AI and give it a page address, for example: `@Page2AI read https://page2ai.net/install/ and list its sections`. Without the `@` mention Gemini may answer without calling Page2AI.
+3. In a chat, type `@`, choose Page2AI and give it a page address, for example: `@Page2AI read https://example.com/ and tell me its title`. Without the `@` mention Gemini may answer without calling Page2AI.
 
 Google offers custom apps only to people 18 or over in the US, signed in with a personal Google Account (not a work or school one), with Gemini **History** on, and in English ([Gemini Apps Help: custom apps](https://support.google.com/gemini/answer/17209137)). An app added on the web also works in the Gemini mobile app. Google asks you to read an app's privacy policy and terms before you connect it: for Page2AI these are the hosted endpoint's [privacy policy](https://page2ai.igorsaevets.com/privacy.html) and [terms](https://page2ai.igorsaevets.com/terms.html).
 
 The custom app calls the [hosted endpoint](/mcp/#hosted-endpoint-no-install), so like the ChatGPT plugin it reads **public pages only**: a page behind a sign-in comes back as its login page, and a page that JavaScript builds in the browser comes back nearly empty. For those, copy the page with the [extension](#chrome-extension-manifest-v3) and paste it into the chat.
 
-For some sites Gemini does not call Page2AI at all: it answers that the site is inaccessible or that it has no tool to read it, sometimes only after a few minutes, and when one request names several addresses the whole answer can wait for that one. Nothing reaches Page2AI in that case. Ask again without that address, or copy that page with the extension and paste it into the chat.
+Gemini does not always pass a request on: for some sites, and at times for every site, it never calls Page2AI. It then answers that the site is inaccessible, that it has no tool to read the page or that it ran into an error, sometimes only after a few minutes, and when one request names several addresses the whole answer can wait. Nothing reaches Page2AI in that case. Try again later or without that address, or copy the page with the extension and paste it into the chat.
 
 ## Agent script (browser automation)
 
