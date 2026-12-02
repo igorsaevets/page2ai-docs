@@ -61,13 +61,13 @@ Every product listed above runs entirely on the user's own machine. The hosted e
 ### `@page2ai/core` npm library
 
 - Runs synchronously in Node.js or in a browser bundle. Consumes an HTML string or a URL you provide.
-- `fetchAndConvert(url, opts)` requests the URL you pass in and follows its redirects, nothing else. Up to 0.1.13 it first requested `<url>.md` as well, and its Accept header asked for Markdown. It enforces the SSRF guards below.
+- `fetchAndConvert(url, opts)` requests the URL you pass in and follows its redirects. Since 0.4.31 (2026-12-02) it first reads the robots.txt of each site the request goes to and does not request a page that file closes to Page2AI ([the fetcher](../fetcher/)); since 0.4.30, when a site sends its certificate without the intermediate one, it downloads that certificate from the address the site's certificate names, as browsers do. It requests nothing else. Up to 0.1.13 it first requested `<url>.md` as well, and its Accept header asked for Markdown. It enforces the SSRF guards below.
 - Emits Markdown, returns it to your code. No storage, no logging.
 
 ### `@page2ai/mcp` MCP server
 
 - Runs as a stdio process spawned by your MCP client (Claude Desktop, Cursor, Windsurf, Zed).
-- Exposes one tool, `page_to_markdown`. When your agent calls it, the server fetches the URL your agent provided, following its redirects, and returns the extracted Markdown to the agent; it requests nothing else. Up to `@page2ai/mcp` 0.2.8 (`@page2ai/core` 0.1.13) it first requested that URL with `.md` added, on the same site.
+- Exposes one tool, `page_to_markdown`. When your agent calls it, the server fetches the URL your agent provided, following its redirects, and returns the extracted Markdown to the agent; with `@page2ai/core` 0.4.31 or later installed (a new install gets it) it first reads each site's robots.txt, and with 0.4.30 or later it may download a site's missing intermediate certificate, as `@page2ai/core` above. It requests nothing else. Up to `@page2ai/mcp` 0.2.8 (`@page2ai/core` 0.1.13) it first requested that URL with `.md` added, on the same site.
 - Listens on `ws://127.0.0.1` (port 3025 by default; since 0.8.0 the server picks the first free port in 3025–3032 so multiple servers can bridge simultaneously), reachable from your own computer only, for the Page2AI extension's Agent Bridge (since `@page2ai/mcp` 0.5.0). Without the key the extension's popup shows, set as `PAGE2AI_BRIDGE_KEY` (since 0.6.0), no browser can connect. With the bridge on, a page your agent asks for opens in a background tab of your browser, with your cookies; its Markdown comes to the server over that local connection and goes on to your MCP client like any other result, and nowhere else.
 - Server-side safety rules:
   - **http and https only** — `file:`, `data:`, `javascript:` and every other scheme are rejected.

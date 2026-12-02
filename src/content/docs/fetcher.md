@@ -1,0 +1,145 @@
+---
+title: The Page2AI fetcher, for site owners
+description: Who sends requests with the page2ai-core User-Agent, how Page2AI reads robots.txt and Crawl-delay, and how to keep it off a site or let it in.
+head:
+  - tag: script
+    attrs:
+      type: application/ld+json
+    content: |
+      {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "@id": "https://page2ai.net/fetcher/",
+        "name": "The Page2AI fetcher, for site owners",
+        "url": "https://page2ai.net/fetcher/",
+        "author": { "@id": "https://page2ai.net/about/#person" },
+        "publisher": { "@id": "https://page2ai.net/about/#person" },
+        "datePublished": "2026-12-02",
+        "inLanguage": "en"
+      }
+---
+
+You may have met Page2AI in two places: a `page2ai-core` line in your server logs, or a message in someone's AI
+assistant saying that your robots.txt kept Page2AI from a page. This page says who sends those requests, what they
+contain, how Page2AI reads your robots.txt, and how to reach the author. It describes `@page2ai/core` 0.4.31
+(2026-12-02), the first version that reads robots.txt.
+
+## Who sends the requests
+
+A person asks their AI assistant (Claude, ChatGPT, Gemini, Cursor and others) to read a page. The assistant calls
+Page2AI's `page_to_markdown` tool with that one address, Page2AI fetches the page, converts it to Markdown and
+returns it to the assistant. Two kinds of server do this:
+
+- **The hosted Page2AI server** (`page2ai.igorsaevets.com`), which the assistants' Page2AI connectors call. Its
+  requests come from that server. It runs core 0.4.31 since 2026-12-02.
+- **The earlier hosted address** (`page2ai-mcp-remote.vercel.app`), which the published ChatGPT plugin still calls.
+  It runs core 0.4.3 and does not read robots.txt yet.
+- **A Page2AI MCP server installed on a person's own computer** (`npx page2ai-mcp`). Its requests come from that
+  person's own internet connection. An install reads robots.txt once it runs core 0.4.31 or later (a new install
+  gets it); one that still runs an older core does not.
+
+The fetching code is the open-source library [`@page2ai/core`](https://www.npmjs.com/package/@page2ai/core) (MIT).
+Other software built on it sends the same User-Agent unless it sets its own, so the User-Agent alone does not prove
+that a request came from the hosted server.
+
+Page2AI is not a crawler: it follows no links, discovers no pages, builds no search index and trains no model. Each
+request is a page that a person's assistant asked for, plus the robots.txt of its site and any redirects. Page2AI
+writes no page content to disk; the Markdown goes back to the assistant that asked for it (see [Privacy](/privacy/)).
+
+## What a request looks like
+
+- **User-Agent:** `page2ai-core/<version> (+https://github.com/igorsaevets/page2ai-core)`, for example
+  `page2ai-core/0.4.31 (+https://github.com/igorsaevets/page2ai-core)`.
+- **One HTML request per page.** Page2AI runs no scripts and loads none of the page's images, styles or scripts. It
+  sends no cookies. The `Accept` header is the one Firefox sends when it opens a page.
+- **robots.txt** of each site the request goes to, read before the page and kept for up to 24 hours (below).
+- **Redirects** are followed by hand, at most 10, and each new site's robots.txt is read before its page.
+- **A missing intermediate certificate.** When a site sends its TLS certificate without the intermediate one,
+  Page2AI downloads that certificate from the address the site's certificate names, as browsers do (since 0.4.30).
+- **Limits:** a page answer larger than 10 MB is refused; a page gets 15 seconds by default (20 seconds at most on the
+  hosted server); a robots.txt gets 8 seconds and its first 500 KiB are read.
+
+Page2AI publishes no IP address list: the hosted server's address is not published, and a local install uses its
+owner's connection. Page2AI plans to sign its requests with
+[Web Bot Auth](https://datatracker.ietf.org/doc/draft-ietf-webbotauth-httpsig-protocol/), and this page will name
+the key directory when it does. Until then, the User-Agent is all that identifies Page2AI, and anyone can copy it.
+
+## robots.txt
+
+Page2AI follows [RFC 9309](https://www.rfc-editor.org/rfc/rfc9309.html). Before it requests a page, it reads the
+robots.txt of that page's site and does not request a path the rules close to it. The person's assistant then gets a
+message that quotes your rule:
+
+```text
+robots.txt of <site> disallows <path> for Page2AI: group "User-agent: <token>", rule "<rule>" (line <n>); the page was not requested (RFC 9309)
+```
+
+**Which group applies.** A group for `Page2AI` or `page2ai-core` (in any case); without one, the `*` group. A group
+that names Page2AI replaces the `*` group for Page2AI.
+
+Keep Page2AI off the whole site:
+
+```text
+User-agent: Page2AI
+Disallow: /
+```
+
+Keep it off some paths:
+
+```text
+User-agent: Page2AI
+Disallow: /account/
+Disallow: /search
+```
+
+Let Page2AI in while other bots stay out:
+
+```text
+User-agent: *
+Disallow: /
+
+User-agent: Page2AI
+Allow: /
+```
+
+**Matching.** The longest matching rule wins and `Allow` wins a tie; `*` and `$` work as in RFC 9309; paths are
+compared percent-encoded, so `/%70rivate` is refused by `Disallow: /private`; `/robots.txt` itself is always allowed.
+
+**When the file cannot be read:**
+
+| robots.txt answers | Page2AI reads it as | Asked again |
+| --- | --- | --- |
+| 2xx | the rules in the file | after 24 hours, or after the file's `Cache-Control: max-age` (1 minute to 24 hours) |
+| 404 or 410 | no rules | after 24 hours |
+| another 4xx | no rules | after 1 hour |
+| 429, 5xx, no answer within 8 s, a network error | the whole site closed, unless a copy read in the last 30 days is still in memory | after 2 minutes |
+| more than 5 redirects | no rules | after 2 minutes |
+
+So a change to your robots.txt reaches the hosted server within 24 hours, or sooner if you send a shorter
+`max-age`.
+
+**Crawl-delay.** Each Page2AI server spaces its own requests to one host by at least one second, or by the
+`Crawl-delay` of the group that applies to Page2AI. When the wait would be longer than 10 seconds, the page is refused
+instead of being requested early.
+
+**What Page2AI does not read.** Only `User-agent`, `Allow`, `Disallow` and `Crawl-delay` lines are acted on.
+Content-use preferences, such as Cloudflare's `Content-Signal` lines or the IETF draft's `Content-Usage`, and
+page-level tags are not read today. To keep Page2AI off a page, give it a `Disallow` rule.
+
+## The browser extension is different
+
+The [Page2AI Chrome extension](/webpage-to-markdown-chrome-extension/) converts the page a person has open in their
+own browser. It makes no request of its own: the page was loaded by the person's browser, so robots.txt does not
+apply, as for any browser. When its owner turns on the extension's Agent Bridge switch, their local Page2AI server
+can ask their browser to open a page in a background tab; that request is the browser's own, with its User-Agent and
+the person's cookies, and robots.txt is not read on that path either.
+
+## Contact
+
+- Email: support@igorsaevets.com
+- Issues: [github.com/igorsaevets/page2ai-core/issues](https://github.com/igorsaevets/page2ai-core/issues)
+- Security reports: GitHub's private vulnerability reporting on
+  [igorsaevets/page2ai-core](https://github.com/igorsaevets/page2ai-core/security)
+
+Changes to what the fetcher sends or reads are listed in core's
+[CHANGELOG](https://github.com/igorsaevets/page2ai-core/blob/main/CHANGELOG.md).
