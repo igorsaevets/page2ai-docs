@@ -22,7 +22,8 @@ head:
 You may have met Page2AI in two places: a `page2ai-core` line in your server logs, or a message in someone's AI
 assistant saying that your robots.txt kept Page2AI from a page. This page says who sends those requests, what they
 contain, how Page2AI reads your robots.txt, and how to reach the author. It describes `@page2ai/core` 0.4.32
-(2026-12-02); 0.4.31, the same day, was the first version that reads robots.txt.
+(2026-12-02; 0.4.33, the same day, changed only how its optional logs are written); 0.4.31, the same day, was the
+first version that reads robots.txt.
 
 ## Who sends the requests
 
@@ -31,8 +32,9 @@ Page2AI's `page_to_markdown` tool with that one address, Page2AI fetches the pag
 returns it to the assistant. Two kinds of server do this:
 
 - **The hosted Page2AI server** (`page2ai.igorsaevets.com`), which the assistants' Page2AI connectors call. Its
-  requests come from that server. It runs core 0.4.31 (since 2026-12-02), whose User-Agent still links the
-  GitHub repository and which reads a robots.txt it cannot load as closing the site; its move to 0.4.32 is next.
+  requests come from that server. It runs core 0.4.33 (since 2026-12-02), so this page applies to it as written.
+  For each page it could not read it logs the site's hostname and the reason, never the full address
+  ([its privacy policy](https://page2ai.igorsaevets.com/privacy.html)).
 - **The earlier hosted address** (`page2ai-mcp-remote.vercel.app`), which the published ChatGPT plugin still calls.
   It runs core 0.4.3 and does not read robots.txt yet.
 - **A Page2AI MCP server installed on a person's own computer** (`npx page2ai-mcp`). Its requests come from that
