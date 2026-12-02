@@ -21,8 +21,8 @@ head:
 
 You may have met Page2AI in two places: a `page2ai-core` line in your server logs, or a message in someone's AI
 assistant saying that your robots.txt kept Page2AI from a page. This page says who sends those requests, what they
-contain, how Page2AI reads your robots.txt, and how to reach the author. It describes `@page2ai/core` 0.4.31
-(2026-12-02), the first version that reads robots.txt.
+contain, how Page2AI reads your robots.txt, and how to reach the author. It describes `@page2ai/core` 0.4.32
+(2026-12-02); 0.4.31, the same day, was the first version that reads robots.txt.
 
 ## Who sends the requests
 
@@ -31,7 +31,8 @@ Page2AI's `page_to_markdown` tool with that one address, Page2AI fetches the pag
 returns it to the assistant. Two kinds of server do this:
 
 - **The hosted Page2AI server** (`page2ai.igorsaevets.com`), which the assistants' Page2AI connectors call. Its
-  requests come from that server. It runs core 0.4.31 since 2026-12-02.
+  requests come from that server. It runs core 0.4.31 (since 2026-12-02), whose User-Agent still links the
+  GitHub repository and which reads a robots.txt it cannot load as closing the site; its move to 0.4.32 is next.
 - **The earlier hosted address** (`page2ai-mcp-remote.vercel.app`), which the published ChatGPT plugin still calls.
   It runs core 0.4.3 and does not read robots.txt yet.
 - **A Page2AI MCP server installed on a person's own computer** (`npx page2ai-mcp`). Its requests come from that
@@ -48,10 +49,13 @@ writes no page content to disk; the Markdown goes back to the assistant that ask
 
 ## What a request looks like
 
-- **User-Agent:** `page2ai-core/<version> (+https://github.com/igorsaevets/page2ai-core)`, for example
-  `page2ai-core/0.4.31 (+https://github.com/igorsaevets/page2ai-core)`.
+- **User-Agent:** `page2ai-core/<version> (+https://page2ai.net/fetcher/)`, for example
+  `page2ai-core/0.4.32 (+https://page2ai.net/fetcher/)`. Versions up to 0.4.31 linked
+  `https://github.com/igorsaevets/page2ai-core` instead; the product token `page2ai-core` is the same, so a rule
+  you wrote for it still applies.
 - **One HTML request per page.** Page2AI runs no scripts and loads none of the page's images, styles or scripts. It
-  sends no cookies. The `Accept` header is the one Firefox sends when it opens a page.
+  sends no cookies. The `Accept` header is the one Firefox sends when it opens a page, and since 0.4.32
+  `Accept-Language` is `en-US,en;q=0.5`.
 - **robots.txt** of each site the request goes to, read before the page and kept for up to 24 hours (below).
 - **Redirects** are followed by hand, at most 10, and each new site's robots.txt is read before its page.
 - **A missing intermediate certificate.** When a site sends its TLS certificate without the intermediate one,
@@ -72,6 +76,13 @@ message that quotes your rule:
 
 ```text
 robots.txt of <site> disallows <path> for Page2AI: group "User-agent: <token>", rule "<rule>" (line <n>); the page was not requested (RFC 9309)
+```
+
+When the page your rule closes is one the requested page redirected to (a bot check on another host, for
+example), the message says so, since 0.4.32:
+
+```text
+the requested page redirected to <address>, and robots.txt of <site> disallows that path for Page2AI: group "User-agent: <token>", rule "<rule>" (line <n>); the redirect was not followed (RFC 9309)
 ```
 
 **Which group applies.** A group for `Page2AI` or `page2ai-core` (in any case); without one, the `*` group. A group
@@ -112,10 +123,12 @@ compared percent-encoded, so `/%70rivate` is refused by `Disallow: /private`; `/
 | 2xx | the rules in the file | after 24 hours, or after the file's `Cache-Control: max-age` (1 minute to 24 hours) |
 | 404 or 410 | no rules | after 24 hours |
 | another 4xx | no rules | after 1 hour |
-| 429, 5xx, no answer within 8 s, a network error | the whole site closed, unless a copy read in the last 30 days is still in memory | after 2 minutes |
+| 429, 5xx, no answer within 8 s, a network error | no rules, unless a copy read in the last 30 days is still in memory: the page is requested (0.4.31 read this as the whole site closed) | after 2 minutes |
 | more than 5 redirects | no rules | after 2 minutes |
 
-So a change to your robots.txt reaches the hosted server within 24 hours, or sooner if you send a shorter
+Only a rule written in the file keeps Page2AI out: a file Page2AI cannot load writes none. RFC 9309 asks a
+crawler to read such a file as complete disallow; Page2AI is not a crawler and fetches the one page a person asked
+for. So a change to your robots.txt reaches the hosted server within 24 hours, or sooner if you send a shorter
 `max-age`.
 
 **Crawl-delay.** Each Page2AI server spaces its own requests to one host by at least one second, or by the
@@ -123,8 +136,12 @@ So a change to your robots.txt reaches the hosted server within 24 hours, or soo
 instead of being requested early.
 
 **What Page2AI does not read.** Only `User-agent`, `Allow`, `Disallow` and `Crawl-delay` lines are acted on.
-Content-use preferences, such as Cloudflare's `Content-Signal` lines or the IETF draft's `Content-Usage`, and
-page-level tags are not read today. To keep Page2AI off a page, give it a `Disallow` rule.
+Lines about how content may be used once it is read, such as Cloudflare's `Content-Signal` (`search`, `ai-input`,
+`ai-train`) or the IETF draft's `Content-Usage`, and page-level tags do not keep Page2AI from a page: they state
+preferences for use, not for access (the IETF draft: «Acquisition relies on Allow/Disallow rules; usage preference
+relies on Content-Usage rules»). Page2AI trains no model; it hands the page's text to the assistant of the person
+who asked for it. A group for another product (`GPTBot`, `CCBot`, `Google-Extended`) does not apply to Page2AI.
+To keep Page2AI off a page, give it a `Disallow` rule.
 
 ## The browser extension is different
 

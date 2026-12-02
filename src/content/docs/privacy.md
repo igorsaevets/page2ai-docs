@@ -62,7 +62,9 @@ Every product listed above runs entirely on the user's own machine. The hosted e
 
 - Runs synchronously in Node.js or in a browser bundle. Consumes an HTML string or a URL you provide.
 - `fetchAndConvert(url, opts)` requests the URL you pass in and follows its redirects. Since 0.4.31 (2026-12-02) it first reads the robots.txt of each site the request goes to and does not request a page that file closes to Page2AI ([the fetcher](../fetcher/)); since 0.4.30, when a site sends its certificate without the intermediate one, it downloads that certificate from the address the site's certificate names, as browsers do. It requests nothing else. Up to 0.1.13 it first requested `<url>.md` as well, and its Accept header asked for Markdown. It enforces the SSRF guards below.
-- Emits Markdown, returns it to your code. No storage, no logging.
+- Emits Markdown, returns it to your code. No storage, no logging by default. Since 0.4.32 it can write the pages
+  it could not read (address, reason, error) to two files, `refused.jsonl` and `failed.jsonl`, only when you turn
+  that on (`PAGE2AI_LOG_DIR`); the files stay where you put them.
 
 ### `@page2ai/mcp` MCP server
 
@@ -75,7 +77,8 @@ Every product listed above runs entirely on the user's own machine. The hosted e
   - **10 MB response cap.**
   - **Timeout** enforced by `AbortController`, default 15 s, hard cap 60 s.
   - **UTF-8 only** on response body.
-- Does not log requests and writes nothing to disk. Up to `@page2ai/mcp` 0.6.3 all state is per-invocation. Since 0.7.0 the Markdown of a long page that comes back in parts stays in the server's memory, so its next parts come from the same text: until 10 minutes after its last part was read, until more than 8 pages or 16 million characters are kept (the oldest goes first), or until the server stops. A page that fits in one part is not kept.
+- Does not log requests and writes nothing to disk, unless you set `PAGE2AI_LOG_DIR` in its environment (with
+  `@page2ai/core` 0.4.32 or later): then the pages it could not read are listed there, on your computer. Up to `@page2ai/mcp` 0.6.3 all state is per-invocation. Since 0.7.0 the Markdown of a long page that comes back in parts stays in the server's memory, so its next parts come from the same text: until 10 minutes after its last part was read, until more than 8 pages or 16 million characters are kept (the oldest goes first), or until the server stops. A page that fits in one part is not kept.
 
 ## Third parties
 
