@@ -101,6 +101,8 @@ export default defineConfig({
         { label: 'Online converter', slug: 'convert' },
         { label: 'Install', slug: 'install' },
         { label: 'MCP server', slug: 'mcp' },
+        // For site owners who meet Page2AI in their logs or in a robots.txt refusal (BL-74, core 0.4.31).
+        { label: 'Fetcher: for site owners', slug: 'fetcher' },
         { label: 'Comparison', slug: 'comparison' },
         { label: 'Benchmark: one docs page', slug: 'case-study-docs-page' },
         { label: 'Research: what agents could not open', slug: 'research/agent-fetch-outcomes' },
