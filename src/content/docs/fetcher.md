@@ -15,6 +15,7 @@ head:
         "author": { "@id": "https://page2ai.net/about/#person" },
         "publisher": { "@id": "https://page2ai.net/about/#person" },
         "datePublished": "2026-12-02",
+        "dateModified": "2026-12-05",
         "inLanguage": "en"
       }
 ---
@@ -23,7 +24,7 @@ You may have met Page2AI in two places: a `page2ai-core` line in your server log
 assistant saying that your robots.txt kept Page2AI from a page. This page says who sends those requests, what they
 contain, how Page2AI reads your robots.txt, and how to reach the author. It describes `@page2ai/core` 0.4.32
 (2026-12-02; 0.4.33, the same day, changed only how its optional logs are written); 0.4.31, the same day, was the
-first version that reads robots.txt.
+first version that reads robots.txt. 0.4.34 (2026-12-03) added request signing, which only the hosted server turns on.
 
 ## Who sends the requests
 
@@ -32,7 +33,8 @@ Page2AI's `page_to_markdown` tool with that one address, Page2AI fetches the pag
 returns it to the assistant. Two kinds of server do this:
 
 - **The hosted Page2AI server** (`page2ai.igorsaevets.com`), which the assistants' Page2AI connectors call. Its
-  requests come from that server. It runs core 0.4.33 (since 2026-12-02), so this page applies to it as written.
+  requests come from that server. It runs core 0.4.34 (since 2026-12-03), so this page applies to it as written,
+  and it [signs its requests](#signed-requests-web-bot-auth).
   For each page it could not read it logs the site's hostname and the reason, never the full address
   ([its privacy policy](https://page2ai.igorsaevets.com/privacy.html)).
 - **The earlier hosted address** (`page2ai-mcp-remote.vercel.app`), which the published ChatGPT plugin still calls.
@@ -43,7 +45,7 @@ returns it to the assistant. Two kinds of server do this:
 
 The fetching code is the open-source library [`@page2ai/core`](https://www.npmjs.com/package/@page2ai/core) (MIT).
 Other software built on it sends the same User-Agent unless it sets its own, so the User-Agent alone does not prove
-that a request came from the hosted server.
+that a request came from the hosted server; its signature does.
 
 Page2AI is not a crawler: it follows no links, discovers no pages, builds no search index and trains no model. Each
 request is a page that a person's assistant asked for, plus the robots.txt of its site and any redirects. Page2AI
@@ -66,9 +68,35 @@ writes no page content to disk; the Markdown goes back to the assistant that ask
   hosted server); a robots.txt gets 8 seconds and its first 500 KiB are read.
 
 Page2AI publishes no IP address list: the hosted server's address is not published, and a local install uses its
-owner's connection. Page2AI plans to sign its requests with
-[Web Bot Auth](https://datatracker.ietf.org/doc/draft-ietf-webbotauth-httpsig-protocol/), and this page will name
-the key directory when it does. Until then, the User-Agent is all that identifies Page2AI, and anyone can copy it.
+owner's connection. The hosted server signs its requests instead (next section); a local install and anything else
+built on core identify themselves only by the User-Agent, which anyone can copy.
+
+## Signed requests (Web Bot Auth)
+
+Since 2026-12-03 the hosted server signs every https request it sends for a page or for that site's robots.txt, with
+[Web Bot Auth](https://datatracker.ietf.org/doc/draft-ietf-webbotauth-httpsig-protocol/) (HTTP Message Signatures,
+[RFC 9421](https://www.rfc-editor.org/rfc/rfc9421.html)). A signature proves that the request came from the server that
+holds Page2AI's private key, which a copied User-Agent cannot. Each signed request carries three headers:
+
+```text
+Signature-Agent: "https://fetcher.page2ai.net"
+Signature-Input: sig1=("@method" "@authority" "@path" "signature-agent");created=<unix time>;keyid="FUWXv9V9x3Rgz4djZ2ZAlSFn0mma51Q62VOoqJjrUE0";alg="ed25519";expires=<created + 65>;nonce="<64 random bytes, base64>";tag="web-bot-auth"
+Signature: sig1=:<base64>:
+```
+
+- **Key directory:** `https://fetcher.page2ai.net/.well-known/http-message-signatures-directory` (also served at
+  `https://fetcher.page2ai.net/`), media type `application/http-message-signatures-directory+json`. It holds one
+  Ed25519 public key, and the response is itself signed (tag `http-message-signatures-directory`), so no one else can
+  serve it as theirs.
+- **keyid** `FUWXv9V9x3Rgz4djZ2ZAlSFn0mma51Q62VOoqJjrUE0` is the key's JWK SHA-256 thumbprint
+  ([RFC 7638](https://www.rfc-editor.org/rfc/rfc7638.html)).
+- **What it covers:** the method, your host, the path and the `Signature-Agent` header, plus two timestamps 65 seconds
+  apart and a random value. It carries nothing about the person whose assistant asked for the page.
+- **To verify** a request, fetch the key directory named in `Signature-Agent` and check the signature with any
+  Web Bot Auth verifier, for example Cloudflare's open-source
+  [`web-bot-auth`](https://www.npmjs.com/package/web-bot-auth) library. Cloudflare itself does not mark these
+  requests as a verified bot yet: Page2AI has not registered the key with Cloudflare (as of 2026-12-05).
+- A Page2AI MCP server installed on someone's own computer signs nothing: it holds no Page2AI key.
 
 ## robots.txt
 
