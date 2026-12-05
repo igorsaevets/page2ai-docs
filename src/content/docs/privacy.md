@@ -65,6 +65,10 @@ Every product listed above runs entirely on the user's own machine. The hosted e
 - Emits Markdown, returns it to your code. No storage, no logging by default. Since 0.4.32 it can write the pages
   it could not read (address, reason, error) to two files, `refused.jsonl` and `failed.jsonl`, only when you turn
   that on (`PAGE2AI_LOG_DIR`); the files stay where you put them.
+- Signs nothing by default. Since 0.4.34 (2026-12-03) it signs its https page and robots.txt requests with Web Bot
+  Auth only when your code gives it a signing key (`setRequestSigner`); the signature covers the request's method,
+  host and path and names the key directory you chose, and holds nothing about the person using your program. The
+  hosted Page2AI server signs this way ([the fetcher](../fetcher/#signed-requests-web-bot-auth)).
 
 ### `@page2ai/mcp` MCP server
 
