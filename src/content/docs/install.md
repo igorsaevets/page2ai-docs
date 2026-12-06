@@ -21,9 +21,10 @@ head:
 Pick the surface that matches the job:
 
 - **Pasting the page you are reading into a chat** → the [browser extension](#chrome-extension-manifest-v3) (Chrome, [Firefox](#firefox-extension-manifest-v3)).
-- **An agent reading public pages** (Claude Code, Cursor, Codex, any MCP client) → the [MCP server](#mcp-server-agents).
+- **An agent reading public pages** (Claude Code, Cursor, Codex, OpenCode, Grok Build, Hermes Agent, any MCP client) → the [MCP server](#mcp-server-agents).
 - **ChatGPT reading a public page** → the [ChatGPT plugin](#chatgpt-plugin).
 - **Gemini reading a public page** → the [Gemini custom app](#gemini-custom-app).
+- **Grok reading a public page** → the [Grok connector](#grok-connector).
 - **HTML that you or your agent already loaded** (your own app, a page behind a sign-in, an intranet or tailnet host) → the MCP tool's [`html` argument](/mcp/#tool-page_to_markdown), or the [library](#npm-library-node-or-browser-code).
 - **An agent that drives a browser** (Chrome DevTools MCP, Playwright MCP) and wants the extension's Markdown of the page in it → the [agent script](#agent-script-browser-automation).
 
@@ -77,7 +78,7 @@ Load in `about:debugging` → This Firefox → Load Temporary Add-on → pick `m
 
 ## MCP server (agents)
 
-For Claude Desktop, Cursor, Windsurf, Zed, and any other MCP client.
+For Claude Desktop, Cursor, Windsurf, Zed, and any other MCP client. Clients with their own add command (Claude Code, Codex, Gemini CLI, OpenCode, Grok Build, Hermes Agent) are in the [per-client setup](/mcp/#per-client-setup) table, with the hosted URL for the clients that take one.
 
 **One-liner install.** Add this to your MCP client config:
 
@@ -133,6 +134,20 @@ Google offers custom apps only to people 18 or over in the US, signed in with a 
 The custom app calls the [hosted endpoint](/mcp/#hosted-endpoint-no-install), so like the ChatGPT plugin it reads **public pages only**: a page behind a sign-in comes back as its login page, and a page that JavaScript builds in the browser comes back nearly empty. For those, copy the page with the [extension](#chrome-extension-manifest-v3) and paste it into the chat.
 
 Gemini does not always pass a request on: for some sites, and at times for every site, it never calls Page2AI. It then answers that the site is inaccessible, that it has no tool to read the page or that it ran into an error, sometimes only after a few minutes, and when one request names several addresses the whole answer can wait. Nothing reaches Page2AI in that case. Try again later or without that address, or copy the page with the extension and paste it into the chat.
+
+## Grok (connector)
+
+In Grok you can add Page2AI yourself as a custom MCP connector. Page2AI itself needs no account or key.
+
+1. Open [grok.com/connectors](https://grok.com/connectors).
+2. Select **New Connector**, then **Custom**.
+3. Enter the MCP server URL `https://page2ai.igorsaevets.com/api/mcp`. Page2AI asks for no sign-in.
+
+Grok finds the server's tool and can use it in your conversations. xAI says connectors are available to all Grok users; on Grok Business and Enterprise a team admin must provision a connector first ([Grok docs: Connectors](https://docs.grok.com/grok/connectors)).
+
+The connector calls the [hosted endpoint](/mcp/#hosted-endpoint-no-install), so like the ChatGPT plugin it reads **public pages only**: a page behind a sign-in comes back as its login page, and a page that JavaScript builds in the browser comes back nearly empty. For those, copy the page with the [extension](#chrome-extension-manifest-v3) and paste it into the chat.
+
+Grok Build, xAI's command-line agent, adds the same server with one command: `grok mcp add page2ai https://page2ai.igorsaevets.com/api/mcp` ([other clients](/mcp/#per-client-setup)).
 
 ## Agent script (browser automation)
 
