@@ -69,11 +69,17 @@ Restart the client. The `page2ai` server should show one tool: `page_to_markdown
 | Codex CLI | `codex mcp add page2ai -- npx -y page2ai-mcp` |
 | Gemini CLI | `gemini mcp add page2ai npx -y page2ai-mcp` |
 | Gemini (web and mobile app) | Hosted endpoint as a custom app: Settings → Connected Apps → Custom apps → `https://page2ai.igorsaevets.com/api/mcp` (US, personal accounts; [steps](/install/#gemini-custom-app)) |
+| Grok (grok.com) | Hosted endpoint as a custom connector: [grok.com/connectors](https://grok.com/connectors) → New Connector → Custom → `https://page2ai.igorsaevets.com/api/mcp` ([steps](/install/#grok-connector)) |
+| Grok Build (CLI) | `grok mcp add page2ai https://page2ai.igorsaevets.com/api/mcp` (hosted) or `grok mcp add page2ai -- npx -y page2ai-mcp` (local); both write `~/.grok/config.toml`. A server already in `~/.claude.json` or `.mcp.json` is picked up as it is |
+| OpenCode | `opencode mcp add page2ai --url https://page2ai.igorsaevets.com/api/mcp` (hosted) or `opencode mcp add page2ai -- npx -y page2ai-mcp` (local); both write the project's `opencode.json`, add `--global` for every project |
+| Hermes Agent | `hermes mcp add page2ai --url https://page2ai.igorsaevets.com/api/mcp` (hosted; answer `n` when asked whether the server requires authentication) or `hermes mcp add page2ai --command npx --args -y page2ai-mcp` (local) |
 | Antigravity (`agy`) | `agy mcp add page2ai npx -y page2ai-mcp` |
 | Windsurf | Add JSON block to `~/.codeium/windsurf/mcp_config.json` |
 | Zed | Add to `context_servers` in `settings.json` |
 | Cline (VS Code) | Install via [`llms-install.md`](https://github.com/igorsaevets/page2ai-mcp/blob/main/llms-install.md) — Cline reads it and configures itself |
 | LobeHub | [Listing page](https://lobehub.com/mcp/igorsaevets-page2ai-mcp) — one-click enable |
+
+The Grok Build, OpenCode and Hermes Agent commands were run on 2026-12-06 with Grok Build 1.0.92, OpenCode 2.4.3 and Hermes Agent 0.23.1: each client connected to both the hosted and the local server.
 
 ## CLI: `npx page2ai <url>`
 
