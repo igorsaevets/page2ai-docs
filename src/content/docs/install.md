@@ -35,7 +35,7 @@ What each one cannot do: [Which Page2AI do I need?](/#which-page2ai-do-i-need)
 The recommended way for humans clipping one page at a time.
 
 **Chrome Web Store: live since 2026-07-30.** Install it from the
-[store listing](https://chromewebstore.google.com/detail/dlpaaijcnbbmlfeohlphjpnbbcnomnno). To see the
+[store listing](https://chromewebstore.google.com/detail/dlpaaijcnbbmlfeohlphjpnbbcnomnno?utm_source=page2ai.net&utm_medium=install). To see the
 published version yourself, no account needed, ask the endpoint a real browser uses for extension updates:
 
 ```bash

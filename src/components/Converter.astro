@@ -3,10 +3,12 @@
 // '@page2ai/core/html' in a Web Worker (src/scripts/convert.worker.ts). Nothing here sends the HTML anywhere.
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const cws =
-  'https://chromewebstore.google.com/detail/dlpaaijcnbbmlfeohlphjpnbbcnomnno?utm_source=page2ai-docs&utm_medium=converter&utm_campaign=online-converter';
+  'https://chromewebstore.google.com/detail/dlpaaijcnbbmlfeohlphjpnbbcnomnno?utm_source=page2ai.net&utm_medium=convert';
 // A plain link, shown after a conversion that found text (converter.ts hides it otherwise): no badge, no star
 // count fetched by the visitor's browser, nothing stored. A new tab, so the result on this page stays (BL-69).
-const repo = 'https://github.com/igorsaevets/page2ai-extension';
+// Both links carry the site's short tag (T366): utm_source = this site, utm_medium = the page; list in
+// hosting/README.md of the project.
+const repo = 'https://github.com/igorsaevets/page2ai-extension?utm_source=page2ai.net&utm_medium=convert';
 ---
 
 <div class="p2a not-content" id="p2a-conv">

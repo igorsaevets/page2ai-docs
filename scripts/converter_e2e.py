@@ -273,9 +273,15 @@ with sync_playwright() as p:
                             text: p.textContent.replace(/\\s+/g, ' ').trim() } : null; }"""
     )
     check("after a result with text the GitHub line shows: the repository, a new tab, noopener",
-          bool(star) and star["shown"] and star["href"] == "https://github.com/igorsaevets/page2ai-extension"
+          bool(star) and star["shown"] and star["href"] == "https://github.com/igorsaevets/page2ai-extension?utm_source=page2ai.net&utm_medium=convert"
           and star["target"] == "_blank" and "noopener" in star["rel"], str(star))
     check("the GitHub line is not in the Markdown", "GitHub to help" not in page.input_value("#p2a-md"))
+    # T366: every store link on the converter carries the site's short tag, and the old long one is gone.
+    cws_hrefs = page.evaluate("""() => [...document.querySelectorAll('#p2a-conv a[href*=chromewebstore]')]
+                                   .map(a => a.getAttribute('href'))""")
+    check("store links carry utm_source=page2ai.net&utm_medium=convert",
+          len(cws_hrefs) >= 1 and all(h.endswith("?utm_source=page2ai.net&utm_medium=convert") for h in cws_hrefs),
+          str(cws_hrefs))
     page.click("#p2a-tab-upload")
 
     # Hostile file

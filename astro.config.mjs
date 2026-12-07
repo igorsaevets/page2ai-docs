@@ -75,7 +75,7 @@ export default defineConfig({
         {
           icon: 'github',
           label: 'Page2AI on GitHub',
-          href: 'https://github.com/igorsaevets/page2ai-extension',
+          href: 'https://github.com/igorsaevets/page2ai-extension?utm_source=page2ai.net&utm_medium=header',
         },
         {
           icon: 'linkedin',
