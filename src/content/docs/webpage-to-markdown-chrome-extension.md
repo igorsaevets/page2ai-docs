@@ -106,7 +106,7 @@ The matrix below is what a first-time user actually cares about. It is derived f
 
 ## Install Page2AI
 
-- **Chrome / Edge / Brave / Opera:** [Chrome Web Store](https://chromewebstore.google.com/detail/dlpaaijcnbbmlfeohlphjpnbbcnomnno)
+- **Chrome / Edge / Brave / Opera:** [Chrome Web Store](https://chromewebstore.google.com/detail/dlpaaijcnbbmlfeohlphjpnbbcnomnno?utm_source=page2ai.net&utm_medium=extensions)
 - **Firefox:** [addons.mozilla.org](https://addons.mozilla.org/firefox/addon/page2ai-webpage-to-markdown/)
 - **MCP server (agents):** add `npx -y page2ai-mcp` to your MCP client (Claude Code, Claude Desktop, Cursor and others). Details: [MCP server](/mcp/).
 

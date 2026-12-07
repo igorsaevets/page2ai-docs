@@ -49,8 +49,9 @@ Every product listed above runs entirely on the user's own machine. The hosted e
   that runs no script and loads no image until you tick «Load images»; then the browser loads those images from
   their own sites, which see your IP address, as when you open the page itself, but not which page sent you. A link
   you click in the preview opens in a new tab, again without telling that site where you came from.
-- The Chrome Web Store links on the converter page carry a campaign tag (`utm_source=page2ai-docs`), so the store's
-  statistics count visits that came from this page; the tag holds nothing about you.
+- Links from this site to the Chrome Web Store and to Page2AI's GitHub repositories carry a short tag that names
+  the page they sit on (for example `utm_source=page2ai.net&utm_medium=convert`), so those sites' statistics can
+  tell visits from this site apart; the tag holds nothing about you.
 - This site is hosted on GitHub Pages, which, like any web host, receives your IP address and browser details when
   you load a page; see GitHub's privacy statement. The domain page2ai.net is registered with Cloudflare, whose name
   servers answer DNS lookups for it; page requests go straight to GitHub Pages and do not pass through Cloudflare.
