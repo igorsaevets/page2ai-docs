@@ -265,6 +265,17 @@ with sync_playwright() as p:
     page.wait_for_function("document.querySelector('#p2a-status').textContent.startsWith('Converted')", timeout=120_000)
     if files:
         check("paste gives the same Markdown as upload", mask(page.input_value("#p2a-md")) == mask(node_md[str(sample)]))
+    # The GitHub line (BL-69, T365): after a result with text, a plain link to the repository in a new tab, outside
+    # the Markdown; an empty result hides it (checked below with the EMPTY file).
+    star = page.evaluate(
+        """() => { const p = document.querySelector('#p2a-star'); const a = p && p.querySelector('a');
+          return p && a ? { shown: !p.hidden && p.offsetParent !== null, href: a.href, target: a.target, rel: a.rel,
+                            text: p.textContent.replace(/\\s+/g, ' ').trim() } : null; }"""
+    )
+    check("after a result with text the GitHub line shows: the repository, a new tab, noopener",
+          bool(star) and star["shown"] and star["href"] == "https://github.com/igorsaevets/page2ai-extension"
+          and star["target"] == "_blank" and "noopener" in star["rel"], str(star))
+    check("the GitHub line is not in the Markdown", "GitHub to help" not in page.input_value("#p2a-md"))
     page.click("#p2a-tab-upload")
 
     # Hostile file
@@ -335,6 +346,7 @@ with sync_playwright() as p:
           "wrong.example" not in md and note.startswith("No page address"), note)
     status, md = convert_file(EMPTY)
     check("empty body shows the extension note", page.is_visible("#p2a-empty"), status)
+    check("empty body hides the GitHub line", page.query_selector("#p2a-star") is not None and not page.is_visible("#p2a-star"))
     page.evaluate("document.querySelector('#p2a-status').textContent = ''")
     page.set_input_files("#p2a-file", str(BIG))
     page.wait_for_function("document.querySelector('#p2a-status').dataset.kind === 'error'", timeout=30_000)
