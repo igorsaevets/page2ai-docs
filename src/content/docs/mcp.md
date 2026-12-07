@@ -81,6 +81,94 @@ Restart the client. The `page2ai` server should show one tool: `page_to_markdown
 
 The Grok Build, OpenCode and Hermes Agent commands were run on 2026-12-06 with Grok Build 1.0.92, OpenCode 2.4.3 and Hermes Agent 0.23.1: each client connected to both the hosted and the local server.
 
+### Install commands in one block
+
+The same commands as the table, local server first, then the hosted endpoint for the clients that take a URL:
+
+```bash
+claude mcp add --scope user page2ai -- npx -y page2ai-mcp    # Claude Code
+codex mcp add page2ai -- npx -y page2ai-mcp                  # Codex CLI
+gemini mcp add page2ai npx -y page2ai-mcp                    # Gemini CLI
+agy mcp add page2ai npx -y page2ai-mcp                       # Antigravity
+grok mcp add page2ai -- npx -y page2ai-mcp                   # Grok Build
+opencode mcp add page2ai -- npx -y page2ai-mcp               # OpenCode (add --global for every project)
+hermes mcp add page2ai --command npx --args -y page2ai-mcp   # Hermes Agent
+
+grok mcp add page2ai https://page2ai.igorsaevets.com/api/mcp            # Grok Build, hosted
+opencode mcp add page2ai --url https://page2ai.igorsaevets.com/api/mcp  # OpenCode, hosted
+hermes mcp add page2ai --url https://page2ai.igorsaevets.com/api/mcp    # Hermes Agent, hosted
+```
+
+## Config files by client
+
+Most clients read the `mcpServers` JSON shown in [Install (local)](#install-local). OpenCode and Codex CLI have their own formats; the blocks below follow their documentation as of 2026-12-07 ([OpenCode](https://opencode.ai/docs/mcp-servers/), [Codex](https://developers.openai.com/codex/mcp)). The `PAGE2AI_BRIDGE_KEY` lines matter only for the [Agent Bridge](#agent-bridge-extension-160): set that variable to the key from the extension popup (*Copy key*), or leave the lines out.
+
+### OpenCode: `opencode.jsonc`
+
+OpenCode 2 lists servers under `mcp.servers`, and `{env:NAME}` reads a variable from the environment:
+
+```jsonc
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "page2ai": {
+        "type": "local",
+        "command": ["npx", "-y", "page2ai-mcp"],
+        "environment": { "PAGE2AI_BRIDGE_KEY": "{env:PAGE2AI_BRIDGE_KEY}" }
+      }
+    }
+  }
+}
+```
+
+The hosted endpoint instead of the local server:
+
+```jsonc
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "page2ai": { "type": "remote", "url": "https://page2ai.igorsaevets.com/api/mcp" }
+    }
+  }
+}
+```
+
+### Codex CLI: `~/.codex/config.toml`
+
+`env_vars` forwards the variable from the environment Codex runs in:
+
+```toml
+[mcp_servers.page2ai]
+command = "npx"
+args = ["-y", "page2ai-mcp"]
+env_vars = ["PAGE2AI_BRIDGE_KEY"]
+```
+
+The hosted endpoint instead of the local server:
+
+```toml
+[mcp_servers.page2ai]
+url = "https://page2ai.igorsaevets.com/api/mcp"
+```
+
+### Agent Bridge key in the `mcpServers` JSON
+
+Claude Desktop has its own *Agent Bridge key* setting; other clients that read `mcpServers` take the key as an environment variable:
+
+```json
+{
+  "mcpServers": {
+    "page2ai": {
+      "command": "npx",
+      "args": ["-y", "page2ai-mcp"],
+      "env": { "PAGE2AI_BRIDGE_KEY": "<key from the extension popup>" }
+    }
+  }
+}
+```
+
 ## CLI: `npx page2ai <url>`
 
 Convert any web page to Markdown from the terminal — no MCP client needed.

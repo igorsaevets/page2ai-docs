@@ -1,0 +1,26 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "Page2AI",
+  "description": "Page2AI converts web pages to clean Markdown for LLMs and AI agents. It ships as a Chrome extension, an MCP server with one tool, page_to_markdown (npm page2ai-mcp, local stdio or a hosted Streamable HTTP endpoint), the @page2ai/core Node.js library and the npx page2ai CLI. This is the documentation published at page2ai.net: installation for each AI client, the tool's parameters, Agent Bridge and the server's fetcher.",
+  "folders": ["src/content/docs"],
+  "excludeFolders": ["src/content/docs/privacy", "src/content/docs/research"],
+  "excludeFiles": [
+    "404.md",
+    "about.md",
+    "case-study-docs-page.md",
+    "comparison.md",
+    "privacy.md",
+    "README.md",
+    "CHANGELOG.md",
+    "CODE_OF_CONDUCT.md",
+    "LICENSE.md"
+  ],
+  "rules": [
+    "Run the MCP server locally with `npx -y page2ai-mcp` (Node.js 20.18.1 or later). It exposes one tool, `page_to_markdown`, and needs no API key.",
+    "The hosted endpoint https://page2ai.igorsaevets.com/api/mcp (Streamable HTTP, no key) reads public pages only: it takes `url` and `query`, not `html`, and has no pagination.",
+    "For a page behind a sign-in or rendered by JavaScript, pass its HTML as `html` (with its `url`), or use the Agent Bridge: extension 1.6.0 or later and PAGE2AI_BRIDGE_KEY on a local server.",
+    "Pass `query` to get only the sections that match a question (BM25). A long page comes back in parts: `max_length` sets the size, `start_index` reads the next part.",
+    "OpenCode 2 lists MCP servers under `mcp.servers`, Codex CLI under `[mcp_servers.<name>]` in config.toml; most other clients read the `mcpServers` JSON.",
+    "The server path follows robots.txt and sends a Page2AI User-Agent; a page it does not read comes back with a note saying why. The official site is page2ai.net."
+  ]
+}
