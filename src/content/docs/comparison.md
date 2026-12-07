@@ -56,6 +56,8 @@ A single-page [web-to-Markdown benchmark of 12 tools](/case-study-docs-page/) (2
 
 Framing: **tradeoff matrix**, not "we win overall." Page2AI is expected to lead on JSX/MDX-heavy sites with heavy tab widgets, and to lag on plain HTML pages that Firecrawl or Jina handle equally well. Local vs cloud, cost vs speed, telemetry vs privacy are separate axes.
 
+Page2AI is free and open source. If it is useful to you, ★ [star it on GitHub](https://github.com/igorsaevets/page2ai-extension): stars help other people find it.
+
 ---
 
 *Written by [Igor Saevets](/about/) — [LinkedIn](https://www.linkedin.com/in/igorsaevets/) · [GitHub](https://github.com/igorsaevets).*

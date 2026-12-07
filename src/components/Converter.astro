@@ -4,6 +4,9 @@
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const cws =
   'https://chromewebstore.google.com/detail/dlpaaijcnbbmlfeohlphjpnbbcnomnno?utm_source=page2ai-docs&utm_medium=converter&utm_campaign=online-converter';
+// A plain link, shown after a conversion that found text (converter.ts hides it otherwise): no badge, no star
+// count fetched by the visitor's browser, nothing stored. A new tab, so the result on this page stays (BL-69).
+const repo = 'https://github.com/igorsaevets/page2ai-extension';
 ---
 
 <div class="p2a not-content" id="p2a-conv">
@@ -113,6 +116,9 @@ const cws =
       <a class="p2a-btn" href={`${base}mcp/`}>MCP server for AI agents</a>
       <a class="p2a-btn" href="https://www.npmjs.com/package/@page2ai/core">npm library</a>
     </div>
+    <p id="p2a-star" class="p2a-hint">
+      Page2AI is free and open source. <a href={repo} target="_blank" rel="noopener"><span aria-hidden="true">★</span> Star it on GitHub</a> to help other people find it.
+    </p>
   </section>
 </div>
 

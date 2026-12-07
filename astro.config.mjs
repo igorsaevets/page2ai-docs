@@ -70,10 +70,12 @@ export default defineConfig({
         { tag: 'link', attrs: { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' } },
       ],
       social: [
+        // The header icon opens the project's repository, where a visitor can star it (BL-69). The person's
+        // profile stays in the head's rel="me" link above and in the author lines.
         {
           icon: 'github',
-          label: 'GitHub',
-          href: 'https://github.com/igorsaevets',
+          label: 'Page2AI on GitHub',
+          href: 'https://github.com/igorsaevets/page2ai-extension',
         },
         {
           icon: 'linkedin',

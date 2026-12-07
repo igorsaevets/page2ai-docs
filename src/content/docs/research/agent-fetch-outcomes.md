@@ -687,3 +687,5 @@ They read the history files of the agents installed for the current user and nev
 ## License and citation
 
 Data and text: CC BY 4.0. Code: MIT. Please cite as: Igor Saevets, "What AI coding agents could not open: 19,611 page fetches by six agents on one PC", page2ai.net, 2026 (corrected 2026-11-28), https://page2ai.net/research/agent-fetch-outcomes/. Data and scanners: https://github.com/igorsaevets/agent-fetch-outcomes.
+
+If this data is useful to you, ★ [star its repository on GitHub](https://github.com/igorsaevets/agent-fetch-outcomes): stars help other people find it.

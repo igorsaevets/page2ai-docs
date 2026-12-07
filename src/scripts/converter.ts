@@ -325,6 +325,7 @@ const show = (r: ConversionResult, ms: number, inBytes: number, opts: HtmlToMark
     : 'No page address: relative links stay relative. You can add one under Options.';
   const empty = r.markdown.includes(NO_BODY);
   $('p2a-empty').hidden = !empty;
+  $('p2a-star').hidden = empty; // the GitHub line follows a result with text only, never an empty one
   const previewTab = $('p2a-tab-preview');
   if (previewTab.getAttribute('aria-selected') === 'true') void renderPreview();
   setStatus(empty ? 'Converted, but the file holds no readable body text.' : `Converted “${r.title || 'untitled page'}”.`);
