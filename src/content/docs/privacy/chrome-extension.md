@@ -9,7 +9,7 @@ head:
   - tag: meta
     attrs:
       name: page2ai-policy-sha256
-      content: 2fc2cfef6ce7e87ceab8ecb449746dfbeeac73e88a929617318cc7f722107108
+      content: 915b321add27d6cc5b702ad4a19f6d1c8bd7df398d103d3c070e4e2d8e07e8ca
 ---
 **Effective date:** 2026-07-20
 **Last updated:** 2026-10-25 (version 1.6.0: the optional Agent Bridge)
@@ -71,6 +71,12 @@ script built from the same code makes none either. Its build fails if the bundle
 anything else that makes the browser load an address ([`scripts/build-agent.mjs`](https://github.com/igorsaevets/page2ai-extension/blob/main/scripts/build-agent.mjs)), and an
 end-to-end test in Chrome fails if the extension or the agent script requests anything but the page
 ([`.e2e/e2e-agent.mjs`](https://github.com/igorsaevets/page2ai-extension/blob/main/.e2e/e2e-agent.mjs)).
+
+**One request since 1.7.12, for PDFs only: the PDF the tab shows, from the tab's own address.** Chrome's PDF viewer
+lets no extension read the document it shows, so when you extract a tab that shows a PDF, the extractor loads that same
+address again from inside the tab, as the tab itself did: the same site, the same cookies, most often answered from the
+browser's cache without reaching the site. pdf.js reads the PDF's text in the tab and nothing is sent anywhere else.
+No other address is requested, and an HTML page is still read without any request.
 
 **Versions up to 1.4.0 asked the site you were reading for a Markdown copy of the page** each time you invoked
 the extension:
