@@ -240,6 +240,8 @@ Setup: install the extension 1.6.0, open its popup, turn on **Agent Bridge**, al
 
 When `PAGE2AI_BRIDGE_PORT` is not set, the server (0.8.0 or later) tries ports 3025 through 3032 and binds the first free one. A second server picks the next port automatically. The extension (1.7.0 or later) scans the full range and connects to every server it finds — so Claude Desktop on port 3025, Cursor on 3026, and a `claude -p` job on 3027 all share the same browser, each with its own bridge connection. Explicit `PAGE2AI_BRIDGE_PORT` still binds only the port you set.
 
+**Each running server holds a port.** Every local server keeps one port of 3025–3032 for as long as it runs, with or without a key: without one it is there so the popup can tell you the server has no key, and so the agent's result can say that your browser tried to connect. The range has eight ports, so a ninth server runs without the bridge, even one with a key. A client that will not use the bridge can turn it off for its server with `PAGE2AI_BRIDGE=off` (0.12.0 or later; in the `mcpServers` JSON, `"env": { "PAGE2AI_BRIDGE": "off" }`): that server opens no port, the extension cannot reach it, and it fetches every page itself.
+
 | Extension | MCP server | What you get |
 |---|---|---|
 | 1.7.0 or later | 0.8.0 or later | **Multiple servers share the browser.** Each picks a free port in 3025–3032; the extension connects to all of them. |
