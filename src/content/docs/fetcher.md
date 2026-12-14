@@ -15,7 +15,7 @@ head:
         "author": { "@id": "https://page2ai.net/about/#person" },
         "publisher": { "@id": "https://page2ai.net/about/#person" },
         "datePublished": "2026-12-02",
-        "dateModified": "2026-12-05",
+        "dateModified": "2026-12-14",
         "inLanguage": "en"
       }
 ---
@@ -25,6 +25,8 @@ assistant saying that your robots.txt kept Page2AI from a page. This page says w
 contain, how Page2AI reads your robots.txt, and how to reach the author. It describes `@page2ai/core` 0.4.32
 (2026-12-02; 0.4.33, the same day, changed only how its optional logs are written); 0.4.31, the same day, was the
 first version that reads robots.txt. 0.4.34 (2026-12-03) added request signing, which only the hosted server turns on.
+0.5.5 (2026-12-14) added a stricter reading of a robots.txt that cannot be read, which, again, only the hosted server
+turns on ([below](#robotstxt)).
 
 ## Who sends the requests
 
@@ -33,15 +35,18 @@ Page2AI's `page_to_markdown` tool with that one address, Page2AI fetches the pag
 returns it to the assistant. Two kinds of server do this:
 
 - **The hosted Page2AI server** (`page2ai.igorsaevets.com`), which the assistants' Page2AI connectors call. Its
-  requests come from that server. It runs core 0.4.34 (since 2026-12-03), so this page applies to it as written,
-  and it [signs its requests](#signed-requests-web-bot-auth).
+  requests come from that server. It runs core 0.5.5 (since 2026-12-14), so this page applies to it as written; it
+  [signs its requests](#signed-requests-web-bot-auth), and it does not request a page when your robots.txt cannot be
+  read and no copy of the last 30 days is kept ([below](#robotstxt)).
   For each page it could not read it logs the site's hostname and the reason, never the full address
   ([its privacy policy](https://page2ai.igorsaevets.com/privacy.html)).
 - **The earlier hosted address** (`page2ai-mcp-remote.vercel.app`), which the published ChatGPT plugin still calls.
-  It runs core 0.4.3 and does not read robots.txt yet.
+  It runs the same code as the hosted server without signing its requests: it reads robots.txt and keeps `Disallow`
+  and `Crawl-delay` the same way, and a robots.txt it cannot read sets no rule there.
 - **A Page2AI MCP server installed on a person's own computer** (`npx page2ai-mcp`). Its requests come from that
   person's own internet connection. An install reads robots.txt once it runs core 0.4.31 or later (a new install
-  gets it); one that still runs an older core does not.
+  gets it); one that still runs an older core does not. As on the earlier hosted address, a robots.txt it cannot read
+  sets no rule there.
 
 The fetching code is the open-source library [`@page2ai/core`](https://www.npmjs.com/package/@page2ai/core) (MIT).
 Other software built on it sends the same User-Agent unless it sets its own, so the User-Agent alone does not prove
@@ -153,13 +158,22 @@ compared percent-encoded, so `/%70rivate` is refused by `Disallow: /private`; `/
 | 2xx | the rules in the file | after 24 hours, or after the file's `Cache-Control: max-age` (1 minute to 24 hours) |
 | 404 or 410 | no rules | after 24 hours |
 | another 4xx | no rules | after 1 hour |
-| 429, 5xx, no answer within 8 s, a network error | no rules, unless a copy read in the last 30 days is still in memory: the page is requested (0.4.31 read this as the whole site closed) | after 2 minutes |
+| 429, 5xx, no answer within 8 s, a network error | the rules of a copy read in the last 30 days, while it is still in memory; with no such copy, **the hosted server does not request the page**, and the earlier hosted address and an install on a person's computer read it as no rules and request it | after 2 minutes |
 | more than 5 redirects | no rules | after 2 minutes |
 
-Only a rule written in the file keeps Page2AI out: a file Page2AI cannot load writes none. RFC 9309 asks a
-crawler to read such a file as complete disallow; Page2AI is not a crawler and fetches the one page a person asked
-for. So a change to your robots.txt reaches the hosted server within 24 hours, or sooner if you send a shorter
-`max-age`.
+RFC 9309 (2.3.1.4) asks a crawler to read a robots.txt that cannot be read as complete disallow. The hosted server
+(`page2ai.igorsaevets.com`), which signs its requests, does so since 2026-12-14: when your robots.txt answers 429 or
+5xx, gives no answer within 8 seconds or cannot be reached, and it keeps no copy of the file read in the last 30 days,
+it does not request the page, and the person's assistant gets:
+
+```text
+robots.txt of <site> could not be read (<reason>) and no copy read in the last 30 days is kept, and RFC 9309 reads such a file as disallowing the whole site, so <path> was not requested; the answer is kept for 2 minutes
+```
+
+The earlier hosted address and an install on a person's own computer read such a file as no rules, as every Page2AI
+server did from 0.4.32 until then (0.4.31 read it as the whole site closed): there only a rule written in the file
+keeps Page2AI out, since Page2AI is not a crawler and fetches the one page a person asked for. A change to your
+robots.txt reaches the hosted server within 24 hours, or sooner if you send a shorter `max-age`.
 
 **Crawl-delay.** Each Page2AI server spaces its own requests to one host by at least one second, or by the
 `Crawl-delay` of the group that applies to Page2AI. When the wait would be longer than 10 seconds, the page is refused
