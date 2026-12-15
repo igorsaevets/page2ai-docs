@@ -99,8 +99,12 @@ Signature: sig1=:<base64>:
   apart and a random value. It carries nothing about the person whose assistant asked for the page.
 - **To verify** a request, fetch the key directory named in `Signature-Agent` and check the signature with any
   Web Bot Auth verifier, for example Cloudflare's open-source
-  [`web-bot-auth`](https://www.npmjs.com/package/web-bot-auth) library. Cloudflare itself does not mark these
-  requests as a verified bot yet: Page2AI has not registered the key with Cloudflare (as of 2026-12-05).
+  [`web-bot-auth`](https://www.npmjs.com/package/web-bot-auth) library.
+- **Cloudflare** lists Page2AI as a verified agent that signs with Web Bot Auth, with this key directory, in the
+  [Cloudflare Radar bots directory](https://radar.cloudflare.com/bots/directory/page2ai) (seen 2026-12-15). On the same
+  day Cloudflare's own test endpoint, `https://crawltest.com/cdn-cgi/web-bot-auth`, still answered Page2AI's signed
+  request with HTTP 401 "unknown public key or unknown verified bot ID for keyid": Cloudflare's request checks did not
+  know the key yet, so a site behind Cloudflare may not treat these requests as a verified bot until they do.
 - A Page2AI MCP server installed on someone's own computer signs nothing: it holds no Page2AI key.
 
 ## robots.txt
